@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Build images and validate manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both images
+        run: |
+          docker build -t shop-api:1.0.0 app/api
+          docker build -t shop-web:1.0.0 app/web
+      - name: Validate Kubernetes manifests (schema check)
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary -ignore-missing-schemas k8s/0*.yaml monitoring/shop-servicemonitor.yaml
+
+  e2e:
+    name: Full end-to-end on a fresh kind cluster
+    runs-on: ubuntu-latest
+    needs: validate
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create cluster, deploy the shop
+        run: bash scripts/cluster-up.sh
+      - name: Verify
+        run: bash scripts/verify.sh
+      - name: Dump pod state if anything failed
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide || true
+          kubectl -n shop describe pods || true
+          kubectl -n shop logs -l app=api --tail=50 || true

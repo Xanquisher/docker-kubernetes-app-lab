@@ -1,0 +1,13 @@
+# Tells Prometheus to scrape every Service labelled app=api in the shop namespace, at /metrics every 15 s.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shop-api
+  namespace: shop
+spec:
+  selector:
+    matchLabels: { app: api }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

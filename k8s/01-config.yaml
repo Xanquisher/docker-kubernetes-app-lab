@@ -1,0 +1,15 @@
+# Non-secret settings live in a ConfigMap. The passwords live in a Secret named shop-secrets, which scripts/cluster-up.sh creates
+# from random lab passwords (see scripts/lab-secrets.sh), so no password is committed. In a real company a secrets manager
+# (Vault, External Secrets, Sealed Secrets) creates it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shop
+data:
+  DB_HOST: db
+  DB_NAME: shop
+  DB_USER: shop
+  REDIS_HOST: cache
+  POSTGRES_DB: shop
+  POSTGRES_USER: shop
