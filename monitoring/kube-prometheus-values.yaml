@@ -1,0 +1,21 @@
+# Trimmed for a laptop: no Alertmanager, short retention, and the control-plane scrapers that cannot work inside kind are off.
+alertmanager:
+  enabled: false
+grafana:
+  adminPassword: lab-only-change-me      # lab only
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard           # any ConfigMap with this label becomes a dashboard
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    serviceMonitorSelectorNilUsesHelmValues: false   # pick up ServiceMonitors from every namespace, not only this release's
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+kubeEtcd: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }

@@ -1,0 +1,24 @@
+# Non-secret settings live in a ConfigMap; secrets live in a Secret.
+# LAB ONLY: in a real company this Secret is created by a secrets manager (Vault, External Secrets, Sealed Secrets), never committed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shop
+data:
+  DB_HOST: db
+  DB_NAME: shop
+  DB_USER: shop
+  REDIS_HOST: cache
+  POSTGRES_DB: shop
+  POSTGRES_USER: shop
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shop-secrets
+  namespace: shop
+type: Opaque
+stringData:
+  DB_PASSWORD: lab-only-change-me
+  POSTGRES_PASSWORD: lab-only-change-me

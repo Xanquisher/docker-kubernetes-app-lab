@@ -1,0 +1,13 @@
+# Routes http://shop.localtest.me:8081 to the web service. (*.localtest.me always resolves to 127.0.0.1.)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: shop.localtest.me
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 80 } } } }

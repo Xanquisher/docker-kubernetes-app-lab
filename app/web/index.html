@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shop Orders</title>
+<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}li{margin:.3rem 0}code{background:#eee;padding:1px 4px}</style></head>
+<body>
+<h1>Shop orders</h1>
+<p>Served by pod <code id="pod">?</code> &middot; API version <code id="ver">?</code> &middot; total orders <code id="total">?</code> <small id="cached"></small></p>
+<form id="f"><input id="item" placeholder="item" required> <input id="qty" type="number" min="1" value="1" style="width:4rem"> <button>Order</button></form>
+<ul id="list"></ul>
+<script>
+async function refresh() {
+  const v = await (await fetch('/api/version')).json();
+  document.getElementById('pod').textContent = v.pod; document.getElementById('ver').textContent = v.version;
+  const s = await (await fetch('/api/stats')).json();
+  document.getElementById('total').textContent = s.total_orders;
+  document.getElementById('cached').textContent = s.cached ? '(from cache)' : '(from database)';
+  const o = await (await fetch('/api/orders')).json();
+  document.getElementById('list').innerHTML = o.map(x => `<li>#${x.id} ${x.quantity} x ${x.item}</li>`).join('');
+}
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  await fetch('/api/orders', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({item: document.getElementById('item').value, quantity: +document.getElementById('qty').value})});
+  document.getElementById('item').value = ''; refresh();
+});
+refresh();
+</script></body></html>
